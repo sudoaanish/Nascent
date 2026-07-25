@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nascent - Live Neural Network Visualizer</title>
+  <meta name="description" content="Nascent - An interactive, live-training neural network visualizer built with TensorFlow.js. Watch layers, weights, activations, and backpropagation animate in real time as the network learns your handwriting." />
+  <link rel="icon" type="image/png" href="/logo-transparent.png" />
+  <link rel="stylesheet" href="./src/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="brand">
+      <img src="/logo-transparent.png" alt="Nascent Logo" class="brand-logo-img" />
+      <h1>Nascent <small style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">Live Neural Network Visualizer</small></h1>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:12px;">
+      <div class="status-badge" id="trainingStatusBadge">
+        <span class="status-dot idle" id="statusDot"></span>
+        <span id="statusText">Model Ready</span>
+      </div>
+      <button class="btn btn-sm" id="btnStartTour">❓ Quick Tour</button>
+      <button class="btn btn-sm" id="btnSeedData">🌱 Load Seed Dataset</button>
+      <button class="btn btn-sm btn-danger" id="btnClearData">🗑️ Reset All Data</button>
+    </div>
+  </header>
+
+  <!-- Main Grid Workspace -->
+  <div class="main-container">
+
+    <!-- LEFT PANEL: Drawing Canvas & Data Bank -->
+    <section class="left-panel">
+      
+      <!-- Input Drawing Box -->
+      <div class="card">
+        <div class="card-title">
+          <span>Draw Digit (0-9)</span>
+          <span style="font-size:0.7rem; color:var(--accent-lime); font-family:var(--font-mono);">Input: 28x28 Grayscale</span>
+        </div>
+
+        <div class="canvas-wrapper">
+          <div class="canvas-container">
+            <canvas id="drawCanvas" width="280" height="280"></canvas>
+          </div>
+
+          <div class="canvas-tools">
+            <button class="btn btn-sm" style="flex:1;" id="btnClearCanvas">Clear Canvas</button>
+            <button class="btn btn-sm" style="flex:1;" id="btnInvertCanvas">Invert Colors</button>
+          </div>
+        </div>
+
+        <!-- Tagging Buttons 0-9 -->
+        <div class="card-title" style="margin-top:4px;">
+          <span>Label & Add to Dataset:</span>
+        </div>
+        <div class="tag-grid">
+          <button class="tag-btn" data-digit="0">0</button>
+          <button class="tag-btn" data-digit="1">1</button>
+          <button class="tag-btn" data-digit="2">2</button>
+          <button class="tag-btn" data-digit="3">3</button>
+          <button class="tag-btn" data-digit="4">4</button>
+          <button class="tag-btn" data-digit="5">5</button>
+          <button class="tag-btn" data-digit="6">6</button>
+          <button class="tag-btn" data-digit="7">7</button>
+          <button class="tag-btn" data-digit="8">8</button>
+          <button class="tag-btn" data-digit="9">9</button>
+        </div>
+      </div>
+
+      <!-- Real-Time Inference Preview Box -->
+      <div class="card">
+        <div class="card-title">
+          <span>Live Network Opinion</span>
+        </div>
+        <div class="live-preview-box">
+          <canvas id="previewCanvas" width="28" height="28"></canvas>
+          <div class="prediction-info">
+            <div class="pred-top" id="predTop">Predict: ?</div>
+            <div class="pred-conf" id="predConf">Confidence: 0.0%</div>
+          </div>
+        </div>
+
+        <!-- 10-Class Confidence Bars -->
+        <div class="confidence-list" id="confidenceList">
+          <!-- Dynamically populated 0..9 confidence bars -->
+        </div>
+      </div>
+
+      <!-- Dataset Bank Summary -->
+      <div class="card">
+        <div class="card-title">
+          <span>My Handwriting Bank</span>
+          <span style="font-size:0.7rem; color:var(--text-muted);" id="totalSampleCount">0 samples</span>
+        </div>
+        <div class="digit-counts-grid" id="digitCountsGrid">
+          <!-- Dynamically populated sample counts per class -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- CENTER PANEL: Real-Time Neural Network Visualizer -->
+    <main class="center-panel">
+      
+      <div class="visualizer-toolbar">
+        <div class="view-tabs">
+          <button class="tab-btn active" id="tabNetwork">Topology & Activations</button>
+          <button class="tab-btn" id="tabReceptive">Neuron Receptive Fields</button>
+        </div>
+
+        <div style="font-size:0.75rem; color:var(--text-muted); font-family:var(--font-mono);">
+          Hover over nodes/weights to inspect • Click neuron to lock focus
+        </div>
+      </div>
+
+      <div class="viz-canvas-container">
+        <canvas id="networkCanvas"></canvas>
+        <div class="viz-tooltip" id="vizTooltip"></div>
+      </div>
+
+    </main>
+
+    <!-- RIGHT PANEL: Training Controls, Hyperparameters & Metrics -->
+    <section class="right-panel">
+      
+      <!-- Training Loop Action Bar -->
+      <div class="card">
+        <div class="card-title">
+          <span>Live Training Loop</span>
+        </div>
+
+        <div class="training-actions">
+          <button class="btn btn-primary btn-full" id="btnToggleTrain">▶ Start Live Training</button>
+          <button class="btn" id="btnStepTrain">⏭ Step 1 Epoch</button>
+          <button class="btn btn-danger" id="btnResetWeights">🔄 Reset Weights</button>
+        </div>
+
+        <div class="control-group" style="margin-top:6px;">
+          <div class="control-label">
+            <span>Training Speed</span>
+            <span class="val" id="speedVal">100 ms/epoch</span>
+          </div>
+          <input type="range" id="speedSlider" min="20" max="1000" step="20" value="100" />
+        </div>
+      </div>
+
+      <!-- Hyperparameters & Architecture -->
+      <div class="card">
+        <div class="card-title">
+          <span>Architecture & Parameters</span>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Network Topology</span>
+          </div>
+          <select id="topologySelect">
+            <option value="784-32-16-10">Compact (784 ➔ 32 ➔ 16 ➔ 10)</option>
+            <option value="784-64-32-10" selected>Balanced (784 ➔ 64 ➔ 32 ➔ 10)</option>
+            <option value="784-128-64-10">Deep (784 ➔ 128 ➔ 64 ➔ 10)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Optimizer</span>
+          </div>
+          <select id="optimizerSelect">
+            <option value="adam" selected>Adam (Adaptive Moments)</option>
+            <option value="sgd">SGD (Stochastic Gradient Descent)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Learning Rate (η)</span>
+            <span class="val" id="lrVal">0.03</span>
+          </div>
+          <input type="range" id="lrSlider" min="0.001" max="0.1" step="0.005" value="0.03" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Batch Size</span>
+            <span class="val" id="batchVal">32</span>
+          </div>
+          <input type="range" id="batchSlider" min="8" max="128" step="8" value="32" />
+        </div>
+      </div>
+
+      <!-- Live Performance Metrics & Loss Graph -->
+      <div class="card">
+        <div class="card-title">
+          <span>Real-Time Loss & Accuracy</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="chartCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Selected Neuron Receptive Field Inspector -->
+      <div class="card">
+        <div class="card-title">
+          <span>Neuron Receptive Field</span>
+        </div>
+        <div class="receptive-box">
+          <canvas id="receptiveCanvas" width="28" height="28"></canvas>
+          <div class="receptive-desc" id="receptiveDesc">
+            Hover or click any hidden layer neuron in the central visualizer to view its 28x28 spatial weight filter!
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
