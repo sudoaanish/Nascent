@@ -9,7 +9,7 @@
   [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
   [![Framework: TensorFlow.js](https://img.shields.io/badge/Engine-TensorFlow.js_v4.22-orange.svg)](https://js.tensorflow.org)
   [![Build Tool: Vite](https://img.shields.io/badge/Bundler-Vite_v6.2-646CFF.svg)](https://vitejs.dev/)
-  [![Platform: GitHub Pages](https://img.shields.io/badge/Deployment-GitHub_Pages-222222.svg)](https://github.com/sudoaanish/nascent)
+  [![Platform: GitHub Pages](https://img.shields.io/badge/Deployment-GitHub_Pages-222222.svg)](https://sudoaanish.github.io/Nascent/)
   [![JavaScript: ES Modules](https://img.shields.io/badge/JS-ES6%2B_Modules-F7DF1E.svg)](https://developer.mozilla.org)
 
   *Watch a Multi-Layer Perceptron learn to recognize handwriting live in real time.*

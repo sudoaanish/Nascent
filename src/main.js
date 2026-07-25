@@ -424,28 +424,37 @@ async function runTrainingLoop() {
   }, trainingSpeedMs);
 }
 
+let isStepExecuting = false;
+
 async function executeTrainingStep() {
-  if (dataset.getTotalCount() === 0) {
-    alert('Dataset is empty! Draw and label digits 0-9 or click "Load Seed Dataset" to start training.');
-    if (isTraining) toggleTraining();
-    return;
-  }
+  if (isStepExecuting) return;
+  isStepExecuting = true;
 
-  const batchSize = parseInt(document.getElementById('batchSlider').value, 10);
-  const batch = dataset.getBatch(tf, Math.min(batchSize, dataset.getTotalCount()), true);
-
-  if (!batch) return;
-
-  const result = await model.trainStep(batch);
-
-  if (result) {
-    charts.addMetric(result.loss, result.acc);
-
-    // Trigger visualizer gradient backpropagation particle animation!
-    if (netRenderer) {
-      netRenderer.triggerBackpropAnimation();
+  try {
+    if (dataset.getTotalCount() === 0) {
+      alert('Dataset is empty! Draw and label digits 0-9 or click "Load Seed Dataset" to start training.');
+      if (isTraining) toggleTraining();
+      return;
     }
-  }
 
-  updateInference();
+    const batchSize = parseInt(document.getElementById('batchSlider').value, 10);
+    const batch = dataset.getBatch(tf, Math.min(batchSize, dataset.getTotalCount()), true);
+
+    if (!batch) return;
+
+    const result = await model.trainStep(batch);
+
+    if (result) {
+      charts.addMetric(result.loss, result.acc);
+
+      // Trigger visualizer gradient backpropagation particle animation!
+      if (netRenderer) {
+        netRenderer.triggerBackpropAnimation();
+      }
+    }
+
+    updateInference();
+  } finally {
+    isStepExecuting = false;
+  }
 }
