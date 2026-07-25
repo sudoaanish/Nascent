@@ -49,6 +49,19 @@ Users can draw custom handwriting digits (0-9) to bootstrap their own dataset fr
 
 ---
 
+## Live Demo
+
+Access the live web application: **[https://sudoaanish.github.io/Nascent/](https://sudoaanish.github.io/Nascent/)**
+
+### Quick Usage Guide
+
+1. **Load Data**: Click **`🌱 Load Seed Dataset`** in the top navigation bar to initialize the handwriting bank with 100 baseline synthetic digits.
+2. **Draw & Label**: Draw any digit (`0`-`9`) on the 280x280 canvas. Tag your sample by pressing keys `0` through `9` on your keyboard or clicking the digit tag buttons.
+3. **Train Live**: Click **`▶ Start Live Training`** in the right control panel. Observe the real-time weight connection animations, activation glows, backpropagation gradient streams, and decreasing loss curves.
+4. **Inspect Neurons**: Hover or click any neuron in Hidden Layer 1, Hidden Layer 2, or Output Layer to view its composite 28x28 spatial feature filter.
+
+---
+
 ## Architecture & Technical Stack
 
 ```
@@ -79,8 +92,8 @@ Users can draw custom handwriting digits (0-9) to bootstrap their own dataset fr
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/sudoaanish/nascent.git
-   cd nascent
+   git clone https://github.com/sudoaanish/Nascent.git
+   cd Nascent
    ```
 
 2. Install dependencies:
@@ -104,9 +117,10 @@ Users can draw custom handwriting digits (0-9) to bootstrap their own dataset fr
 
 ## License
 
-Distributed under the MIT License. See `LICENSE` for more information.
+Distributed under the [MIT License](LICENSE). See [LICENSE](LICENSE) for more information.
 
 ---
 
-**Author**: [sudoaanish](https://github.com/sudoaanish)
+**Author**: [Aanish Farrukh (sudoaanish)](https://github.com/sudoaanish)
+
 
